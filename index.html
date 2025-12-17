@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hostel Weekly Mess Menu</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f7fa; padding: 20px; }
+    h1 { text-align: center; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; background: white; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #667eea; color: white; }
+    input { width: 90%; padding: 4px; }
+    button { margin-top: 15px; padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #5563c1; }
+  </style>
+</head>
+<body>
+  <h1>🍴 Hostel Weekly Mess Menu</h1>
+  <table id="menuTable">
+    <tr>
+      <th>Day</th>
+      <th>Breakfast</th>
+      <th>Lunch</th>
+      <th>Dinner</th>
+    </tr>
+  </table>
+  <div style="text-align:center;">
+    <button onclick="saveMenu()">Save Weekly Menu</button>
+    <button onclick="resetMenu()">Reset to Default</button>
+  </div>
+
+  <script>
+    // Default menu for the week
+    const defaultMenu = {
+      Monday:    { breakfast: "Poha", lunch: "Dal Rice", dinner: "Roti Sabji" },
+      Tuesday:   { breakfast: "Idli", lunch: "Rajma Rice", dinner: "Chapati Veg" },
+      Wednesday: { breakfast: "Upma", lunch: "Chole Rice", dinner: "Paratha Aloo" },
+      Thursday:  { breakfast: "Sandwich", lunch: "Pulao", dinner: "Paneer Roti" },
+      Friday:    { breakfast: "Paratha", lunch: "Dal Fry", dinner: "Khichdi" },
+      Saturday:  { breakfast: "Poori Bhaji", lunch: "Veg Biryani", dinner: "Roti Mix Veg" },
+      Sunday:    { breakfast: "Pancake", lunch: "Fried Rice", dinner: "Special Thali" }
+    };
+
+    // Load saved menu or default
+    let menu = JSON.parse(localStorage.getItem("weeklyMenu")) || defaultMenu;
+
+    // Display menu in table
+    function showMenu() {
+      let table = document.getElementById("menuTable");
+      // clear old rows (keep header)
+      table.innerHTML = `
+        <tr>
+          <th>Day</th>
+          <th>Breakfast</th>
+          <th>Lunch</th>
+          <th>Dinner</th>
+        </tr>`;
+      for (let day in menu) {
+        let row = `
+          <tr>
+            <td><b>${day}</b></td>
+            <td><input id="${day}-breakfast" value="${menu[day].breakfast}"></td>
+            <td><input id="${day}-lunch" value="${menu[day].lunch}"></td>
+            <td><input id="${day}-dinner" value="${menu[day].dinner}"></td>
+          </tr>`;
+        table.innerHTML += row;
+      }
+    }
+
+    // Save changes
+    function saveMenu() {
+      for (let day in menu) {
+        menu[day].breakfast = document.getElementById(`${day}-breakfast`).value;
+        menu[day].lunch = document.getElementById(`${day}-lunch`).value;
+        menu[day].dinner = document.getElementById(`${day}-dinner`).value;
+      }
+      localStorage.setItem("weeklyMenu", JSON.stringify(menu));
+      alert("✅ Menu saved!");
+    }
+
+    // Reset menu
+    function resetMenu() {
+      if (confirm("Reset to default menu?")) {
+        menu = JSON.parse(JSON.stringify(defaultMenu));
+        localStorage.setItem("weeklyMenu", JSON.stringify(menu));
+        showMenu();
+      }
+    }
+
+    showMenu();
+  </script>
+</body>
+</html>
